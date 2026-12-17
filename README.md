@@ -1,47 +1,68 @@
 # SCI · Self-Calibrated Illumination
 
-[打开交互网页](https://zbj123zbj123.github.io/sci-low-light/)　[原论文](https://openaccess.thecvf.com/content/CVPR2022/html/Ma_Toward_Fast_Flexible_and_Robust_Low-Light_Image_Enhancement_CVPR_2022_paper.html)　[作者实现](https://github.com/vis-opt-group/SCI/tree/main/CVPR)
+[Interactive project page](https://zbj123zbj123.github.io/sci-low-light/) · [CVPR 2022 paper](https://openaccess.thecvf.com/content/CVPR2022/html/Ma_Toward_Fast_Flexible_and_Robust_Low-Light_Image_Enhancement_CVPR_2022_paper.html) · [Authors' repository](https://github.com/vis-opt-group/SCI/tree/main/CVPR)
 
-本项目独立复现 Long Ma 等人在 CVPR 2022 发表的 *Toward Fast, Flexible, and Robust Low-Light Image Enhancement* 的推理过程。六个场景用于交互演示，另用 LOL-v1 的 15 对实拍照片评测三个公开模型。作者说明论文表格使用了不同的权重。这里没有重新训练模型。
+This independent study reproduces inference for *Toward Fast, Flexible, and Robust Low-Light Image Enhancement* by Long Ma, Tengyu Ma, Risheng Liu, Xin Fan and Zhongxuan Luo. We ran the authors’ three public SCI models, ported the estimator to a browser worker, and evaluated the models on LOL-v1. The paper used different weights for its published tables. We did not retrain the network.
 
-![SCI 页面预览](preview.jpg)
+![The SCI project page showing an interactive night scene](preview.jpg)
 
-## 打开网页
+## View the project
 
-解压后双击 `dist/index.html`。网页、字体、演示视频和推理权重已保存在本地。也可用 Python 启动本地服务器。
+Open `dist/index.html` directly, or serve the static files from the project root.
 
-```shell
+```sh
 python -m http.server 8000 --directory dist
 ```
 
-浏览器打开 [本地网页](http://localhost:8000/)。拖动首屏分界线比较输入与 SCI Easy 的输出，右下角可隐藏标题。点击“在线体验”切换模型、打开自己的照片、查看估计光照或保存 PNG。所有照片均在浏览器的 Web Worker 中处理，不上传服务器。最长边超过 1600 像素的上传图会等比例缩小。
+Open [the local page](http://localhost:8000/). Drag the divider on the cover to compare the input with SCI Easy. Use the lower-right button for an unobstructed view. The local demo runs in a Web Worker. Photos stay on the device and are scaled to a maximum long side of 1,600 pixels.
 
-首页对比来自用 PyTorch 对原始文件做的推理，以 WebP 提供。在线体验使用较小的演示图重新推理，可能因缩放和编码而与首页有少量差异。展示照片与评测数据完全分开。
+The cover and synchronized crops use full-resolution PyTorch predictions saved as WebP images. The browser demo runs fresh inference on smaller sample images. Resizing and encoding can introduce small pixel differences. None of the six showcase images enter the LOL-v1 evaluation.
 
-## 复现结果
+## Findings
 
-| 方法 | 平均 PSNR（dB） | 平均 SSIM |
+| Method | Mean PSNR (dB) | Mean SSIM |
 | --- | ---: | ---: |
-| 低光原图 | 7.7733 | 0.195212 |
-| Easy | 9.5802 | 0.369170 |
-| Medium | 14.7840 | 0.521964 |
-| Difficult | 13.8063 | 0.526078 |
+| Input | 7.7733 | 0.195212 |
+| Gamma 0.5 | 12.3288 | 0.562602 |
+| SCI Easy | 9.5802 | 0.369170 |
+| SCI Medium | 14.7840 | 0.521964 |
+| SCI Difficult | 13.8063 | 0.526078 |
 
-Medium 在 14 张照片上取得最高 PSNR。Difficult 在 9 张上取得最高 SSIM。三组权重来自不同的训练数据，Medium 的训练集包含 LOL。结论只适用于此次测试。
+At the original brightness, Medium achieved the highest mean PSNR. A simple square-root curve achieved the highest mean SSIM. The 15 test pairs come from LOL-v1. The authors trained Medium partly on LOL, and the results may differ on other data.
 
-- [完整实验说明](reproduction/benchmark/SCI-eval15/README.md) 记录 600 × 400 RGB 测试协议、依赖、权重与数据的校验方式。
-- [逐图数据](dist/assets/metrics.csv) 包含 60 组测量值。[浏览器端推理说明](reproduction/worker/README.md) 介绍权重导出和数值验证。
-- [复现实验压缩包](dist/assets/SCI-eval15.zip) 可单独运行。评测脚本自动下载并校验公开测试集，也允许使用已有的 eval15 目录。仓库未分发该数据集。
-- 安装评测依赖后，从仓库根目录运行 `python reproduction/showcase.py` 生成网页演示图。制作视频需 Node.js 18 以上版本及支持 drawtext 和 libx264 的 FFmpeg，运行 `node reproduction/film/create-film.mjs --assets dist/assets --out dist/assets/showcase.mp4` 即可。
+- [Evaluation protocol](reproduction/benchmark/SCI-eval15/README.md) and [per-image scores](dist/assets/metrics.csv) cover the three SCI models and the original inputs.
+- [Brightness experiment](reproduction/benchmark/SCI-eval15/SWEEP.md) and [450 measurements](dist/assets/sweep.csv) compare five methods on the same 15 pairs at six digital brightness levels. The unscaled condition repeats the main test with the gamma baseline added.
+- [Browser validation](reproduction/worker/README.md) describes weight export and agreement with PyTorch. The 15 implementation checks are separate from the 15 LOL evaluation pairs.
 
-## 网页文件
+## Reproduce the experiments
 
-`dist/` 是可直接托管的静态网站。主分支包含网站与复现资料，GitHub Pages 使用 `gh-pages` 分支的根目录。更新时将 `dist/` 的内容同步到该分支。
+Download the [self-contained scripts and model weights](dist/assets/SCI-eval15.zip), or run the following commands from the repository root. Python 3.11 is recommended. The scripts fetch the test images separately and check their SHA-256 hash. See the evaluation protocol for offline options.
 
-## 素材与署名
+```sh
+cd reproduction/benchmark/SCI-eval15
+python -m pip install -r requirements.txt
+python evaluate.py --out rerun --save-images
+python sweep.py --out rerun
+```
 
-- [作者 SCI 代码与权重许可](dist/assets/SCI-LICENSE.txt) © 2022 Tengyu Ma。
-- [五张 Unsplash 摄影作品与原始链接](reproduction/originals/sources.txt) 分别来自 Marek Okon、Alexandros Giannakakis、Ari Dinar、mana5280 和 Fabio Sasso，按 [Unsplash License](https://unsplash.com/license) 使用。
-- [富士山场景](reproduction/originals/fuji.png) 使用 OpenAI 内置图像生成工具创作。[完整生成提示词](reproduction/originals/fuji-prompt.txt)。增强结果由 SCI 模型生成。
-- [Manrope 字体许可](dist/assets/OFL.txt)。页面代码和交互图示为本次复现项目制作。
-- 网页结构参考 [LoopViM](https://rover-xingyu.github.io/LoopViM/) 的交互展示方式。论文的作者、出处及 BibTeX 可在页面底部查看。
+To reproduce the visual comparisons, run these commands from the repository root in the same environment. The last command requires Node.js 18 or later and FFmpeg with drawtext and libx264 support.
+
+```sh
+python reproduction/showcase.py
+python reproduction/gallery.py
+python reproduction/check_highlights.py
+node reproduction/film/create-film.mjs --assets dist/assets --out dist/assets/showcase.mp4
+```
+
+The highlight diagnostic measures the fraction of pixels with all three channels at least 245 in fixed crops of three photographs. The measurements use model outputs before WebP encoding. Near-white pixels can also occur in the original scene.
+
+## Sources and credits
+
+- [SCI code and model license](dist/assets/SCI-LICENSE.txt) © 2022 Tengyu Ma.
+- [Deep Retinex Decomposition for Low-Light Enhancement](https://arxiv.org/abs/1808.04560), Wei et al., BMVC 2018. The repository excludes the LOL test photographs.
+- [Image Quality Assessment: From Error Visibility to Structural Similarity](https://www.ece.uwaterloo.ca/~z70wang/publications/ssim.html), Wang et al., IEEE Transactions on Image Processing, 2004.
+- [Five photographs](reproduction/originals/sources.txt) by Marek Okon, Alexandros Giannakakis, Ari Dinar, mana5280 and Fabio Sasso under the [Unsplash License](https://unsplash.com/license).
+- [Mount Fuji illustration](reproduction/originals/fuji.png) created with OpenAI’s image generator. The [generation prompt](reproduction/originals/fuji-prompt.txt) is included for transparency.
+- [Manrope font license](dist/assets/OFL.txt). The visual narrative takes inspiration from [LoopViM](https://rover-xingyu.github.io/LoopViM/), with original implementation and experiments.
+
+The main branch contains the source, imagery, and experiments. The root of the `gh-pages` branch serves the contents of `dist/`.

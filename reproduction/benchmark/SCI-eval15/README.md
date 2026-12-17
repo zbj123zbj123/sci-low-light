@@ -1,52 +1,62 @@
-# SCI 低光图像增强推理复现与补充实验
+# SCI low-light enhancement on LOL-v1
 
-这里复现了 [Ma 等，CVPR 2022](https://openaccess.thecvf.com/content/CVPR2022/html/Ma_Toward_Fast_Flexible_and_Robust_Low-Light_Image_Enhancement_CVPR_2022_paper.html) 的单阶段推理，在 LOL-v1 测试集的 15 对真实照片上比较了三份公开权重。每张图都与对应的正常曝光参考图比较。
+This experiment reproduces the single-stage inference method of [Ma et al., CVPR 2022](https://openaccess.thecvf.com/content/CVPR2022/html/Ma_Toward_Fast_Flexible_and_Robust_Low-Light_Image_Enhancement_CVPR_2022_paper.html). We evaluated three public checkpoints on all 15 pairs of real photographs in the LOL-v1 test set. Each low-light photograph and its enhanced versions were scored against the corresponding normal-exposure reference.
 
-[作者说明](https://github.com/vis-opt-group/SCI/tree/f6f88fd73cd614dbeee17d61a0dbde3678b7e183/CVPR#introduce-the-trained-model)中描述了公开权重和论文实验权重的区别。本实验没有重新训练模型，以下均为本次补充测试的实测值。三种模型使用了不同的训练数据，不代表同一模型的亮度档位。Medium 的训练来源包含 LOL，因此这里的结论仅限这 15 对图像。
+The [authors’ notes](https://github.com/vis-opt-group/SCI/tree/f6f88fd73cd614dbeee17d61a0dbde3678b7e183/CVPR#introduce-the-trained-model) explain that the paper used different checkpoints. We ran this supplementary evaluation without retraining. Each model name identifies a distinct training mix. Medium’s training data included LOL, so the results below apply only to these 15 pairs.
 
-## 复现实验
+## Reproduce the experiment
 
-在本目录下用 Python 3.11 运行以下命令，建议使用独立虚拟环境。
+Use Python 3.11, preferably in a virtual environment. Run these commands from this directory.
 
-~~~shell
+```sh
 python -m pip install -r requirements.txt
 python evaluate.py --out rerun --save-images
-~~~
+```
 
-默认在 CPU 上推理，自动读取压缩包中的三份权重并下载 LOL-v1 测试集。权重及下载的压缩包均进行 SHA-256 校验。根据需要可用以下命令直接读取已有的 eval15 文件夹，里面应有 low 和 high 两个子文件夹。
+By default, the evaluator runs on the CPU, loads the three bundled checkpoints and downloads the test split. It verifies SHA-256 checksums for the checkpoints and the downloaded archive. To use a local `eval15` directory containing `low` and `high` subdirectories, run the following command.
 
-~~~shell
+```sh
 python evaluate.py --data /path/to/eval15 --out rerun --save-images
-~~~
+```
 
-省略 --save-images 即可只生成指标文件。如需在自己的照片上运行推理，可以使用以下命令，权重可选 easy、medium、difficult。
+Omit `--save-images` to save only the scores. To enhance your own photo, choose `easy`, `medium` or `difficult` with `--level`.
 
-~~~shell
+```sh
 python sci.py input.png output.png --level medium
-~~~
+```
 
-## 如何阅读结果
+## Results
 
-results/metrics.csv 包含 60 行逐图记录。results/metrics.json 另含环境、来源、指标均值及计算口径。重新运行后可将 rerun 下的结果与它们比对。
+Compare the files in `rerun/` with the supplied results. [metrics.csv](results/metrics.csv) contains 60 image-level records. [metrics.json](results/metrics.json) also includes averages, data sources, software versions and the scoring protocol.
 
-| 输入或权重 | 主要训练数据 | PSNR (dB) | SSIM | PSNR 最高的照片数 | SSIM 最高的照片数 |
+| Model | Main training data | PSNR (dB) | SSIM | Best PSNR (images) | Best SSIM (images) |
 | --- | --- | ---: | ---: | ---: | ---: |
-| 原始低光图 | — | 7.7733 | 0.195212 | 0 | 0 |
+| Low-light input | — | 7.7733 | 0.195212 | 0 | 0 |
 | Easy | MIT | 9.5802 | 0.369170 | 0 | 1 |
-| Medium | LOL、LSRW | 14.7840 | 0.521964 | 14 | 5 |
+| Medium | LOL, LSRW | 14.7840 | 0.521964 | 14 | 5 |
 | Difficult | DARKFACE | 13.8063 | 0.526078 | 1 | 9 |
 
-Medium 在 14 张照片上取得最高 PSNR。对于 179.png，Difficult 的 PSNR 最高，Easy 的 SSIM 最高。55.png 在三种模型下的 PSNR 都低于 8 dB，说明增强后仍会与参考图存在明显差异。
+Medium achieved the highest PSNR on 14 images. On `179.png`, Difficult led on PSNR and Easy led on SSIM. All three models scored below 8 dB on `55.png`, leaving a substantial gap between the enhanced images and the reference.
 
-## 推理与指标
+## Evaluation protocol
 
-- 所有图片均为 600 × 400 的 RGB PNG，保持原尺寸，不裁剪、不对齐曝光，不使用测试时增强。参考图仅参与评分。
-- 单次推理只使用光照估计模块。网络有三层 3 × 3 卷积和一个带批归一化的残差块，共有 258 个可训练参数。图像归一化至 [0,1] 后，先将网络残差加回输入，把光照图限制在 [0.0001,1]。输入逐通道逐像素除以光照图，裁剪至 [0,1]。参照官方 test.py，将输出乘以 255 后截断为 8 位整数。
-- PSNR 使用整幅图的 RGB 均方误差，峰值取 255。SSIM 逐通道计算后平均，使用 11 × 11 高斯核，标准差 1.5，按总体计算方差和协方差，K1 = 0.01，K2 = 0.03。仅在窗口完全落在图像内的位置取均值。
-- 先对每张图单独评分，再对 15 张图等权平均。浮点运算库及硬件的差异可能使少数像素在截断时相差一个灰度级。
-- 实测环境为 Python 3.11.13、PyTorch 2.7.0+cu128、NumPy 1.26.0、OpenCV 4.11.0、Pillow 11.2.1，使用两线程 CPU 推理。另用 scikit-image 0.16.2 对全部 60 组 PSNR 与 SSIM 独立校验，绝对差均小于 1e-8。
+- **Images.** We used the original 600 × 400 RGB PNGs without cropping, exposure matching or test-time augmentation. Reference images were used only for scoring.
+- **Inference.** The illumination estimator has three 3 × 3 convolutions, a residual block with batch normalization and 258 trainable parameters. We normalized RGB to [0, 1], added the predicted residual to the input and clipped the illumination map to [0.0001, 1]. We divided the input by this map per pixel and channel, clipped to [0, 1], multiplied by 255 and truncated to 8-bit integers as in the official `test.py`.
+- **Scoring.** PSNR uses the full RGB image’s mean squared error and a peak value of 255. SSIM averages channel scores over complete 11 × 11 Gaussian windows with σ = 1.5, population variance and covariance, K1 = 0.01 and K2 = 0.03. Each image has equal weight in the final mean.
+- **Verification.** We independently checked all 60 pairs of scores with scikit-image 0.16.2. Absolute differences were below 1e-8. On other hardware or numerical libraries, floating-point differences can change individual channel values by one level after truncation.
 
-## 来源与许可
+We ran inference on two CPU threads with Python 3.11.13, PyTorch 2.7.0+cu128, NumPy 1.26.0, OpenCV 4.11.0 and Pillow 11.2.1.
 
-- SCI 推理代码改写自 [官方 CVPR/model.py](https://github.com/vis-opt-group/SCI/blob/f6f88fd73cd614dbeee17d61a0dbde3678b7e183/CVPR/model.py)，使用同一提交下的 [三份原始权重](https://github.com/vis-opt-group/SCI/tree/f6f88fd73cd614dbeee17d61a0dbde3678b7e183/CVPR/weights)。随附原仓库 MIT 许可 LICENSE-SCI.txt，版权所有 © 2022 Tengyu Ma。
-- 数据来自 Wei 等人的 [Deep Retinex Decomposition for Low-Light Enhancement，BMVC 2018](https://daooshee.github.io/BMVC2018website/)。默认使用 [LOL-v1 测试集镜像](https://huggingface.co/datasets/okita-souji/LOLv1/tree/443818c380a4159db7f344cd9319b75e85ee5cbf)。本压缩包不含数据集照片，图片的相关权利归原权利人所有。
+## Sources and license
+
+The inference code adapts the authors’ [CVPR/model.py](https://github.com/vis-opt-group/SCI/blob/f6f88fd73cd614dbeee17d61a0dbde3678b7e183/CVPR/model.py) and uses the [three original checkpoints](https://github.com/vis-opt-group/SCI/tree/f6f88fd73cd614dbeee17d61a0dbde3678b7e183/CVPR/weights) from the same revision. The [MIT license](LICENSE-SCI.txt) is included. Copyright © 2022 Tengyu Ma.
+
+Wei et al. introduced LOL in [Deep Retinex Decomposition for Low-Light Enhancement, BMVC 2018](https://daooshee.github.io/BMVC2018website/). The evaluator uses a [pinned mirror of the LOL-v1 test split](https://huggingface.co/datasets/okita-souji/LOLv1/tree/443818c380a4159db7f344cd9319b75e85ee5cbf). The archive excludes dataset photos. Their respective owners retain the image rights.
+
+## Additional experiment
+
+See [the brightness test](SWEEP.md) to compare all three models with a fixed gamma curve at six input scales. Run the command below from this folder.
+
+~~~sh
+python sweep.py --out rerun
+~~~
