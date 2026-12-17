@@ -18,6 +18,12 @@ Open [the local page](http://localhost:8000/). Drag the divider on the cover to 
 
 The cover and synchronized crops use full-resolution PyTorch predictions saved as WebP images. The browser demo runs fresh inference on smaller sample images. Resizing and encoding can introduce small pixel differences. None of the six showcase images enter the LOL-v1 evaluation.
 
+## Framework and implementation
+
+The [method section](https://zbj123zbj123.github.io/sci-low-light/#method) includes [Figure 2](dist/assets/sci-framework.png) from Ma et al. (CVPR 2022, p. 5639), distributed by the [authors](https://github.com/vis-opt-group/SCI/blob/f6f88fd73cd614dbeee17d61a0dbde3678b7e183/CVPR/Figs/Flowchart.png) under the [SCI license](dist/assets/SCI-LICENSE.txt).
+
+Our [layer diagram](dist/assets/sci-architecture.svg) follows the [released CVPR model](https://github.com/vis-opt-group/SCI/blob/f6f88fd73cd614dbeee17d61a0dbde3678b7e183/CVPR/model.py). It shows the 258-parameter estimator, the 5,619-parameter training calibrator and their skip connections. The displayed input, illumination and output are the Easy example. Regenerate this vector figure with Node.js 18 or later after running the showcase script.
+
 ## Findings
 
 | Method | Mean PSNR (dB) | Mean SSIM |
@@ -49,6 +55,7 @@ To reproduce the visual comparisons, run these commands from the repository root
 
 ```sh
 python reproduction/showcase.py
+node reproduction/architecture.mjs
 python reproduction/gallery.py
 python reproduction/check_highlights.py
 node reproduction/film/create-film.mjs --assets dist/assets --out dist/assets/showcase.mp4

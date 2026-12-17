@@ -52,7 +52,7 @@ p{ text-wrap:pretty }
 .node{flex:1;display:flex;align-items:center;flex-direction:column;gap:12px;isolation:isolate;min-width:0;position:relative}
 .node span{color:#b9d5ef;width:clamp(56px,5vw,78px);aspect-ratio:1;background:#1b2b42;display:grid;place-items:center;border-radius:22%;border:1px solid #7ca9e446;font:italic 2rem Georgia,serif;transition:.3s}
 .node[data-symbol=G] span{background:#243436;border-color:#7bdab04d;color:#81e0c1}
-.node:first-child span,.node[data-symbol=R] span,.node[data-symbol=I] span{border-radius:50%}
+.node:first-child span,.node[data-symbol=z] span,.node[data-symbol=x] span{border-radius:50%}
 .node:before{content:'';position:absolute;z-index:-1;left:50%;width:108%;height:2px;top:calc(clamp(56px,5vw,78px) / 2);background:#334254}
 .node:last-child:before{display:none}
 .node b{font-size:.94rem;font-weight:600;color:#abb9cd}
