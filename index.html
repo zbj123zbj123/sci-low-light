@@ -1,28 +1,30 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080d17">
-<meta name="description" content="体验 SCI 自校准光照学习，拖动对比低光照片，浏览器本地增强，并查看 LOL-v1 上三组公开权重的独立复现实验。">
-<title>SCI · Self-Calibrated Illumination | 低光图像增强</title>
+<meta name="description" content="Explore Self-Calibrated Illumination for low-light image enhancement. Run SCI in your browser, inspect night photographs and compare the published models on LOL-v1.">
+<title>SCI · Self-Calibrated Illumination for Low-Light Image Enhancement</title>
 <link rel="icon" href="assets/mark.svg">
 <meta property="og:title" content="SCI · Self-Calibrated Illumination">
-<meta property="og:description" content="低光图像增强的交互式复现。拖动对比六个场景，在浏览器中用自己的照片体验 SCI。">
+<meta property="og:description" content="An interactive reproduction of SCI with image comparisons, local inference and experiments on 15 paired low-light photographs.">
 <meta property="og:image" content="https://zbj123zbj123.github.io/sci-low-light/assets/fuji-low.webp">
 <link rel="preload" href="assets/fuji-low.webp" as="image">
 <link rel="preload" href="assets/fuji-sci.webp" as="image">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 <script defer src="report.js"></script>
 <script defer src="sci-worker.js"></script>
-<script defer src="app.js"></script>
+<script defer src="app.js?v=3"></script>
 <script defer src="scenes.js"></script>
+<link rel="stylesheet" href="research.css?v=3">
+<script defer src="sweep.js"></script>
+<script defer src="research.js?v=3"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.11.8-.25.8-.56v-2.16c-3.24.7-3.92-1.37-3.92-1.37-.53-1.35-1.29-1.7-1.29-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.27 3.39.98.1-.75.4-1.26.75-1.55-2.6-.29-5.32-1.3-5.32-5.76 0-1.27.46-2.32 1.2-3.13-.12-.3-.52-1.48.12-3.09 0 0 .98-.31 3.2 1.2a11 11 0 0 1 5.85 0c2.23-1.51 3.2-1.2 3.2-1.2.65 1.61.25 2.79.13 3.09.75.81 1.2 1.86 1.2 3.13 0 4.47-2.73 5.47-5.33 5.76.42.37.8 1.07.8 2.16v3.21c0 .31.2.68.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
 <symbol id="i-paper" viewBox="0 0 24 24"><path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.6L14 2.5ZM14 3v6h5.5M8 13h8M8 17h5"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.8q0-2.3 2-1.2l12 7.2q1.8 1.2 0 2.4L8 20.4q-2 1.1-2-1.2z"/></symbol>
-<symbol id="i-world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.7"/><ellipse cx="12" cy="12" rx="4.25" ry="9.7"/><path d="M2.5 12h19"/></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
 <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
 <symbol id="i-compare" viewBox="0 0 24 24"><path d="M8.5 6.7 3.1 12l5.4 5.3m7-10.6 5.4 5.3-5.4 5.3" stroke-width="2.15"/></symbol>
@@ -41,90 +43,167 @@
 <div class="bar-inner">
 <a href="#home" class="logo" aria-label="SCI"><img src="assets/mark.svg" width="39" height="39" alt="">SCI</a>
 <nav id="nav">
-<a href="#home" class="active" data-en="Overview">概览</a>
-<a href="#studio" data-en="Try SCI">在线体验</a>
-<a href="#method" data-en="Method">方法原理</a>
-<a href="#results" data-en="Results">实验结果</a>
-<a href="#citation" data-en="Citation">引用</a>
+<a href="#home" class="active">Overview</a>
+<a href="#studio">Try SCI</a>
+<a href="#compare">Compare</a>
+<a href="#method">Method</a>
+<a href="#results">Results</a>
+<a href="#citation">References</a>
 </nav>
 <div class="utility">
-<button id="language" aria-label="Switch to English"><svg class="icon" aria-hidden="true"><use href="#i-world"/></svg><span>EN</span></button>
 <a class="git" target="_blank" rel="noopener" href="https://github.com/zbj123zbj123/sci-low-light" aria-label="SCI GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a>
-<button id="menu" aria-label="菜单" aria-expanded="false" aria-controls="nav"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+<button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
 </div></div>
 </header>
 <main>
 <section id="home" class="hero compare" style="--cut:57%">
 <div id="panorama" class="panorama">
-<img class="scene low" fetchpriority="high" src="assets/fuji-low.webp" alt="湖畔暮色中的富士山">
-<img class="scene enhanced" fetchpriority="high" src="assets/fuji-sci.webp" alt="SCI 增强后的富士山">
+<img class="scene low" fetchpriority="high" src="assets/fuji-low.webp" alt="Mount Fuji at dusk, an AI-generated example">
+<img class="scene enhanced" fetchpriority="high" src="assets/fuji-sci.webp" alt="The same scene after enhancement with SCI Easy">
 </div>
 <div class="veil"></div>
 <div class="intro">
 <div class="venue"><span>CVPR 2022</span><b>ORAL</b></div>
 <h1>Self-Calibrated<br><span>Illumination</span></h1>
-<p data-en="Low-light image enhancement with a single illumination estimate.">基于自校准光照学习的低光图像增强</p>
+<p>Enhancing low-light images in a single pass.</p>
 <div class="actions">
-<a class="btn primary" href="https://openaccess.thecvf.com/content/CVPR2022/papers/Ma_Toward_Fast_Flexible_and_Robust_Low-Light_Image_Enhancement_CVPR_2022_paper.pdf" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg><span data-en="Read paper">阅读论文</span></a>
-<button class="btn glass" id="watch"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-en="Watch demo">观看演示</span></button>
+<a class="btn primary" href="https://openaccess.thecvf.com/content/CVPR2022/papers/Ma_Toward_Fast_Flexible_and_Robust_Low-Light_Image_Enhancement_CVPR_2022_paper.pdf" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg><span>Read paper</span></a>
+<button class="btn glass" id="watch"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>Watch film</span></button>
 </div>
 </div>
 <span class="split" aria-hidden="true"><span class="knob"><svg class="icon" aria-hidden="true"><use href="#i-compare"/></svg></span></span>
-<input type="range" value="57" min="0" max="100" aria-label="拖动对比低光原图与 SCI 增强效果" data-label="Compare input with SCI" class="slider">
-<div class="hero-legend"><span><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg><span data-en="Input">低光原图</span></span><span><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg><span data-en="Enhanced">SCI 增强</span></span></div>
+<input type="range" value="57" min="0" max="100" aria-label="Compare input with SCI" class="slider">
+<div class="hero-legend"><span><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg><span>Input</span></span><span><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg><span>Enhanced</span></span></div>
 <div class="hero-foot">
 <div class="scene-choices" id="hero-list"></div>
 <div class="scene-description"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span id="scene-title" aria-live="polite"></span></div>
-<button class="expand" id="focus" aria-label="纯净对比" title="纯净对比" data-label="View comparison only"><svg class="icon" aria-hidden="true"><use href="#i-full"/></svg></button>
+<button class="expand" id="focus" title="View comparison only" aria-label="View comparison only"><svg class="icon" aria-hidden="true"><use href="#i-full"/></svg></button>
 </div>
+</section>
+<section id="abstract" class="band">
+  <div class="content block abstract">
+    <div class="reading">
+      <div class="eyebrow">Abstract</div>
+      <h2>Brighten the shadows. <br>Keep the city lights.</h2>
+      <p>A night photograph can hide a boat in deep shadow and show a streetlamp at full brightness. Raising every pixel by the same amount can erase the detail around that lamp.</p>
+      <p>Ma et al. train a small network to estimate how much light reaches each pixel. During training, the model revisits its estimates. At test time, one pass is enough to produce a light map.</p>
+      <p>We reproduced that inference step in PyTorch and JavaScript, compared three public models, and tested when a simple gamma curve can do better.</p>
+      <div class="links"><a href="#method">Explore the method</a><a href="#sweep">See the gamma test</a></div>
+    </div>
+    <figure class="film">
+      <video id="reel" controls muted loop playsinline preload="none" poster="assets/fuji-low.webp" src="assets/showcase.mp4" aria-label="Night photographs before and after SCI Easy"></video>
+      <figcaption>Four scenes enhanced with SCI Easy <span>00:26</span></figcaption>
+    </figure>
+  </div>
 </section>
 <section class="content block" id="studio">
 <div class="sectitle"><div><div class="eyebrow">Interactive Demo</div>
-<h2 data-en="Try SCI on a photo">让暗处的细节显现</h2></div>
-<p data-en="Choose a scene or open your own photo. Try the three checkpoints, then drag across the image to inspect the result.">选择一张夜景，或打开自己的照片。切换三组公开权重，拖动分界线，看看暗部纹理与高光如何变化。</p></div>
+<h2>Enhance your own photo</h2></div>
+<p>Choose a scene or open a photo. Switch between three models trained on different datasets. Drag the divider to see which details change.</p></div>
 <div class="playground">
 <div id="lab" class="compare" style="--cut:45%">
 <canvas id="raw" width="1152" height="768"></canvas>
 <canvas class="enhanced" id="out" width="1152" height="768"></canvas>
 <span class="split" aria-hidden="true"><span class="knob"><svg class="icon" aria-hidden="true"><use href="#i-compare"/></svg></span></span>
-<input type="range" min="0" max="100" value="45" class="slider" aria-label="对比原图与推理结果" data-label="Compare original and output">
-<span class="tag left" data-en="Input">原图</span><span class="tag right" id="out-tag">SCI · Easy</span>
-<div id="busy" role="status"><span data-en="Running SCI…">正在推理…</span></div>
+<input type="range" min="0" max="100" value="45" class="slider" aria-label="Compare original and output">
+<span class="tag left">Input</span><span class="tag right" id="out-tag">SCI · Easy</span>
+<div id="busy" role="status"><span>Running SCI…</span></div>
 </div>
 <div class="panel">
-<div><h3 data-en="Input image">输入图像</h3>
+<div><h3>Input image</h3>
 <div class="scene-choices" id="lab-list"></div>
-<label class="btn upload" for="file"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg><span data-en="Open a photo">打开本地照片</span>
+<label class="btn upload" for="file"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg><span>Open a photo</span>
 <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/avif"></label>
-<p class="fine privacy"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span data-en="Processed locally, up to 1,600 px on the long side.">仅在本机处理，最长边 1600 像素。</span></p></div>
-<div><h3 data-en="Model weights">模型权重</h3>
+<p class="fine privacy"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span>Your photo stays on this device. The longest side is limited to 1,600 pixels.</span></p></div>
+<div><h3>Model</h3>
 <div class="seg" id="model"><button aria-pressed="true" data-model="easy">Easy</button><button aria-pressed="false" data-model="medium">Medium</button><button aria-pressed="false" data-model="difficult">Difficult</button></div>
 <p id="training" class="fine"></p></div>
-<div><div class="save-row"><span class="fine" id="dimensions"></span><button id="illum" aria-pressed="false" data-en="Show illumination">查看光照图</button></div>
-<button id="save" class="btn primary" disabled><svg class="icon" aria-hidden="true"><use href="#i-photo"/></svg><span data-en="Save enhanced image">保存增强图</span></button>
+<div><div class="save-row"><span class="fine" id="dimensions"></span><button id="illum" aria-pressed="false">Show illumination</button></div>
+<button id="save" class="btn primary" disabled><svg class="icon" aria-hidden="true"><use href="#i-photo"/></svg><span>Save enhanced image</span></button>
 </div></div></div>
 <p class="fine feedback" role="status" id="feedback"></p>
 </section>
-<section id="method" class="band"><div class="content block">
-<div class="sectitle"><div><div class="eyebrow">How it works</div><h2 data-en="Learning to estimate light">先估计光照，再还原亮度</h2></div>
-<p data-en="While training, a self-calibrator feeds corrections to the next stage. The stages share weights. At test time, three convolution layers with 258 trainable parameters estimate the illumination. Dividing the input by this map yields the result.">训练时，自校准模块把修正量送入下一阶段，各阶段共享参数。推理时，三个卷积层、258 个可训练参数就能估计出光照图。输入图逐像素除以光照图，得到增强结果。</p></div>
+<section class="band" id="compare">
+  <div class="content block">
+    <div class="sectitle">
+      <div><div class="eyebrow">Visual comparisons</div><h2>Look closer at the same detail</h2></div>
+      <p>Choose a photograph and move the frame across it. The four views below follow the same patch of the original image, so you can compare edges, color and noise.</p>
+    </div>
+    <div class="inspect">
+      <div class="locator" id="locator" tabindex="0" role="group" aria-label="Crop position. Drag or use the arrow keys to move the frame.">
+        <img id="inspect-main" alt="Original view" loading="lazy" src="assets/shinjuku-low.webp" width="1920" height="1280">
+        <div id="frame"></div>
+      </div>
+      <div class="inspect-copy">
+        <div id="photo-picks" class="scene-choices"></div>
+        <div class="insight" aria-live="polite"><h3 id="detail-name"></h3><p id="detail-caption"></p></div>
+        <div class="zoom-panel">
+          <label for="magnify">Zoom <output id="zoom-value">4×</output></label>
+          <input min="1" max="7" step="0.5" type="range" id="magnify" value="4">
+          <button type="button" class="text-btn" id="reset-frame">Reset view</button>
+        </div>
+      </div>
+    </div>
+    <div class="quad">
+      <figure><div class="crop"><img draggable="false" loading="lazy" alt="Input detail"></div><figcaption>Input<span>Original</span></figcaption></figure>
+<figure><div class="crop"><img draggable="false" loading="lazy" alt="Easy detail"></div><figcaption>Easy<span>MIT</span></figcaption></figure>
+<figure><div class="crop"><img draggable="false" loading="lazy" alt="Medium detail"></div><figcaption>Medium<span>LOL + LSRW</span></figcaption></figure>
+<figure><div class="crop"><img draggable="false" loading="lazy" alt="Difficult detail"></div><figcaption>Difficult<span>DARKFACE</span></figcaption></figure>
+    </div>
+    <p class="fine caveat">Each model name refers to a different training set. A model trained on darker scenes can still produce weaker highlights or more visible noise on an individual photo.</p>
+  </div>
+</section>
+<section id="method" class="method-section"><div class="content block">
+<div class="sectitle"><div><div class="eyebrow">How it works</div><h2>How SCI estimates light</h2></div>
+<p>During training, SCI refines its illumination estimate over several stages. The stages share weights, so each correction teaches the same network how to make a better first estimate.</p></div>
+<div class="architecture">
+  <div class="flow-top"><div class="seg" id="mode"><button data-mode="train" aria-pressed="true">Training</button><button data-mode="test" aria-pressed="false">Inference</button></div>
+  <button class="text-btn" id="animate">Pause animation</button></div>
+  <div class="network" id="network" aria-label="Training stages"></div>
+  <div class="step-note" aria-live="polite"><div id="step-title"></div><p id="step-text"></p></div>
+  <details class="loss"><summary>How can SCI train without bright reference photos?</summary>
+  <div><p><b>Fidelity.</b> The model keeps the light map close to each stage’s input. This anchors its estimates to the observed image.</p>
+  <p><b>Smoothness.</b> The loss penalizes differences in illumination more heavily between neighbors of similar color. This allows sharper changes across boundaries.</p></div>
+  <p class="fine">Together these losses guide the shared estimator without a paired bright target. See <a href="https://openaccess.thecvf.com/content/CVPR2022/papers/Ma_Toward_Fast_Flexible_and_Robust_Low-Light_Image_Enhancement_CVPR_2022_paper.pdf#page=3" target="_blank" rel="noopener">Section 2 of the paper</a> for the objective.</p></details>
+</div>
+<div class="visual-rule"><h3>From light map to image</h3><p>SCI divides each input channel by its estimated illumination. A smaller estimate brightens the same input more. The map below comes from the Easy model.</p></div>
 <div class="equation">
-<figure><img src="assets/fuji-low.webp" alt="" loading="lazy"><figcaption><i>Y</i><span data-en="Low-light input">低光输入</span></figcaption></figure>
+<figure><img src="assets/fuji-low.webp" alt="" loading="lazy"><figcaption><i>Y</i><span>Low-light input</span></figcaption></figure>
 <span class="sign">÷</span>
-<figure><img src="assets/fuji-light.webp" alt="" loading="lazy"><figcaption><i>I</i><span data-en="Estimated illumination">估计光照</span></figcaption></figure>
+<figure><img src="assets/fuji-light.webp" alt="" loading="lazy"><figcaption><i>I</i><span>Estimated illumination</span></figcaption></figure>
 <span class="sign">=</span>
-<figure><img src="assets/fuji-sci.webp" alt="" loading="lazy"><figcaption><i>R</i><span data-en="Enhanced image">增强结果</span></figcaption></figure>
+<figure><img src="assets/fuji-sci.webp" alt="" loading="lazy"><figcaption><i>R</i><span>Enhanced image</span></figcaption></figure>
 </div>
 <div class="pixel">
-<div><h3 data-en="What happens to a dark pixel?">一个暗像素会变多亮？</h3><p data-en="Hold one channel at 40 / 255. Lower the estimated illumination and the same pixel gets brighter. At 255 it saturates.">把一个颜色通道的输入固定为 40。光照估计值越小，该通道的输出越亮，达到 255 后就会饱和。</p></div>
+<div><h3>What happens to a dark pixel?</h3><p>Start with a channel value of 40 out of 255. Lower the light estimate to brighten that channel. Once it reaches 255, further changes cannot make it brighter.</p></div>
 <div class="pixel-controls">
-<label for="amount"><span data-en="Estimated illumination">光照估计值</span> <output id="light-number">0.40</output></label>
+<label for="amount"><span>Estimated illumination</span> <output id="light-number">0.40</output></label>
 <input id="amount" type="range" min="10" max="100" value="40" aria-label="Illumination">
 </div><div class="pixel-values"><span><i style="background:#282828"></i>40</span><strong>÷</strong><span id="light-val">0.40</span><strong id="equal">=</strong><span class="answer"><i id="result-swatch"></i><output id="result-val">100</output></span></div></div>
 </div></section>
+<section id="published" class="band">
+  <div class="content block">
+    <div class="sectitle"><div><div class="eyebrow">From the paper</div><h2>What the authors measured</h2></div>
+      <p>On MIT, SCI gave the highest PSNR among these four methods. On LSRW, FIDE had higher PSNR, while SCI had the lowest NIQE. The two metrics measure different aspects of image quality.</p></div>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Published evaluation results">
+      <table>
+        <thead><tr><th rowspan="2">Method</th><th colspan="2">MIT</th><th colspan="2">LSRW</th><th colspan="2">Computation</th></tr>
+        <tr><th>PSNR (dB)</th><th>SSIM</th><th>PSNR (dB)</th><th>NIQE</th><th>GFLOPs</th><th>Time (ms)</th></tr></thead>
+        <tbody>
+          <tr><th>FIDE</th><td>17.1902</td><td>0.7853</td><td class="best">17.6694</td><td>4.3277</td><td>57.2401</td><td>593.6</td></tr>
+          <tr><th>Zero-DCE</th><td>16.6114</td><td>0.8144</td><td>15.8337</td><td>3.7183</td><td>5.2112</td><td>4.2</td></tr>
+          <tr><th>RUAS</th><td>18.5372</td><td>0.8642</td><td>14.4372</td><td>4.1687</td><td>0.2813</td><td>6.3</td></tr>
+          <tr><th>SCI</th><td class="best">20.4459</td><td class="best">0.8934</td><td>15.0168</td><td class="best">3.6590</td><td class="best">0.0619</td><td class="best">1.7</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-notes"><p class="fine">Gold marks the best value in each column. Higher PSNR and SSIM indicate closer agreement with a reference. Lower NIQE indicates more natural image statistics. Lower compute and time indicate greater efficiency.</p>
+    <p class="fine">Ma et al. report these values in <a href="https://openaccess.thecvf.com/content/CVPR2022/papers/Ma_Toward_Fast_Flexible_and_Robust_Low-Light_Image_Enhancement_CVPR_2022_paper.pdf#page=5" target="_blank" rel="noopener">Tables 3 and 4</a>. The authors used 100 MIT images and 50 LSRW images, with timings on a TITAN X GPU. Our browser demo runs on different hardware.</p></div>
+  </div>
+</section>
 <section id="results" class="content block">
-<div class="sectitle"><div><div class="eyebrow">Reproduction</div><h2 data-en="Which checkpoint works best?">哪组权重更接近参考图？</h2></div>
-<p data-en="We ran all three public checkpoints on the 15 paired photos in LOL-v1 eval15. No resizing or exposure matching. Select a metric and sample to compare scores.">我们用三组公开权重测试了 LOL-v1 的 15 对照片，保持原始尺寸与曝光。切换指标或样本，查看与正常曝光参考图的差距。</p></div>
+<div class="sectitle"><div><div class="eyebrow">Reproduction</div><h2>Which model comes closest?</h2></div>
+<p>We compared each model’s output with the normally exposed reference for each of the 15 LOL-v1 test images. Switch metrics or select an image to see how the ranking changes.</p></div>
 <div class="bench">
 <div class="bench-copy">
 <div class="seg" id="metric"><button data-key="psnr_db" aria-pressed="true">PSNR</button><button data-key="ssim" aria-pressed="false">SSIM</button></div>
@@ -132,23 +211,67 @@
 <p class="finding" id="finding"></p>
 </div>
 <div class="chart">
-<div class="plot-head"><h3>LOL-v1 <span> / eval15</span></h3><label class="select"><select id="sample" aria-label="测试样本" data-label="Test sample"></select></label></div>
+<div class="plot-head"><h3>LOL-v1 <span> / eval15</span></h3><label class="select"><select id="sample" aria-label="Test sample"></select></label></div>
 <div id="bars" aria-live="polite"></div></div>
 </div>
 <div class="protocol">
-<details><summary data-en="Read the evaluation protocol">查看评测方法与复现范围</summary>
-<p data-en="This study reproduces inference using the public weights. The authors used different weights for the paper tables. The Medium training sources include LOL. These results only describe this 15-pair evaluation.">本次复现使用作者发布的权重，没有重新训练模型。论文表格使用了另外的权重。Medium 的训练来源包含 LOL，本次结果仅反映这 15 对测试图片的表现。</p>
-<p data-en="Each 600 × 400 RGB image is evaluated in 8-bit form. PSNR uses full-image RGB mean squared error. SSIM uses an 11 × 11 Gaussian window with σ = 1.5 and valid borders. We average over channels and then over images.">每张图均为 600 × 400 的 8 位 RGB 图像。PSNR 采用全图 RGB 均方误差，SSIM 逐通道使用 11 × 11 高斯窗口，σ = 1.5，仅计算有效区域。先求各通道均值，再对 15 张图等权平均。</p>
-<div class="links"><a href="https://github.com/vis-opt-group/SCI/tree/main/CVPR#introduce-the-trained-model" target="_blank" rel="noopener" data-en="Checkpoint notes">权重说明</a><a href="https://daooshee.github.io/BMVC2018website/" target="_blank" rel="noopener" data-en="LOL dataset">LOL 数据集</a></div>
+<details><summary>Read the evaluation protocol</summary>
+<p>We ran the three public checkpoints without retraining, resizing or matching exposure. The paper used different weights for its tables. The Medium training data included LOL, which limits how far we can generalize these results.</p>
+<p>Each 600 × 400 RGB image is evaluated in 8-bit form. PSNR uses full-image RGB mean squared error. SSIM uses an 11 × 11 Gaussian window with σ = 1.5 and valid borders. We average over channels and then over images.</p>
+<div class="links"><a href="https://github.com/vis-opt-group/SCI/tree/main/CVPR#introduce-the-trained-model" target="_blank" rel="noopener">Checkpoint notes</a><a href="https://daooshee.github.io/BMVC2018website/" target="_blank" rel="noopener">LOL dataset</a></div>
 </details>
-<div class="links"><a download href="assets/metrics.csv"><svg class="icon" aria-hidden="true"><use href="#i-photo"/></svg><span data-en="Scores CSV">逐图数据 CSV</span></a><a download href="assets/SCI-eval15.zip"><svg class="icon" aria-hidden="true"><use href="#i-photo"/></svg><span data-en="Run the experiment">复现代码与权重</span></a></div>
+<div class="links"><a download href="assets/metrics.csv"><svg class="icon" aria-hidden="true"><use href="#i-photo"/></svg><span>Per-image scores (CSV)</span></a><a download href="assets/SCI-eval15.zip?v=3"><svg class="icon" aria-hidden="true"><use href="#i-photo"/></svg><span>Code and weights (ZIP)</span></a></div>
 </div>
+</section>
+<section id="sweep" class="band">
+  <div class="content block">
+    <div class="sectitle"><div><div class="eyebrow">Additional experiment</div><h2>Can a simple curve beat SCI?</h2></div>
+      <p>We scaled the RGB values of the same 15 low-light inputs, then compared SCI with a fixed square-root curve (γ = 0.5). We used the same normal-exposure reference for all six brightness levels.</p></div>
+    <div class="stress">
+      <div class="stress-plot">
+        <div class="plot-head">
+          <h3 id="axis-title">Mean PSNR (dB)</h3>
+          <div class="seg" id="measure"><button data-key="psnr_db" aria-pressed="true">PSNR</button><button data-key="ssim" aria-pressed="false">SSIM</button></div>
+        </div>
+        <svg id="curves" role="img" aria-label="Mean scores by RGB multiplier"></svg>
+        <div class="axis-name">Input RGB multiplier</div>
+      </div>
+      <div class="stress-readout">
+        <label for="scale">Input multiplier <output id="factor">1×</output></label>
+        <input type="range" id="scale" min="0" max="5" step="1" value="3">
+        <div id="score-list"></div>
+        <p id="advantage" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="takeaways"><div><h3>Pixel accuracy</h3><p>At the original brightness, Medium scores 2.46 dB above the gamma curve. At a quarter of the input brightness, the curve edges ahead of Medium by 0.69 dB.</p></div>
+    <div><h3>Structural similarity</h3><p>The gamma curve gives the highest mean SSIM at every multiplier we tested. At the original brightness it scores 0.5626, compared with 0.5261 for Difficult.</p></div></div>
+    <div class="protocol">
+      <details><summary>How to interpret the brightness test</summary><p>For each input we multiplied all three 8-bit channels by the selected factor, rounded to the nearest integer and clipped the result to [0, 255]. The chart shows means over 15 pairs for the scaled input, one fixed gamma curve and three SCI models.</p><p>This test changes stored pixel values. A real change in camera exposure also affects sensor noise, blur and clipping. Each setting reuses the same photographs, so the 450 rows represent repeated measurements on 15 scenes.</p></details>
+      <div class="links"><a href="assets/sweep.csv" download><svg class="icon" aria-hidden="true"><use href="#i-photo"/></svg>All 450 scores (CSV)</a><a href="assets/SCI-eval15.zip?v=3" download><svg class="icon" aria-hidden="true"><use href="#i-photo"/></svg>Reproduce the test</a></div>
+    </div>
+  </div>
+</section>
+<section id="limits">
+  <div class="content block">
+    <div class="sectitle"><div><div class="eyebrow">Limitations</div><h2>When highlights lose detail</h2></div>
+      <p>Medium led our PSNR test, but watch what happens to the window frames in Amsterdam. Nearly half of that crop turns near-white. Switch models to see how the same three highlights change.</p></div>
+    <div class="limit-control">
+      <div class="seg" id="limit-mode"><button>Input</button><button>Easy</button><button aria-pressed="true">Medium</button><button>Difficult</button></div>
+      <p class="fine">Share of near-white pixels in each crop</p>
+    </div>
+    <div class="examples" aria-live="polite">
+      <figure><div class="crop"><img loading="lazy" src="assets/canals-medium.webp" alt="Brick and window trim in Amsterdam"></div><figcaption><span>Amsterdam</span><output></output></figcaption><p class="fine">Brick and window trim</p></figure>
+<figure><div class="crop"><img loading="lazy" src="assets/shinjuku-medium.webp" alt="Stripes on a billboard in Shinjuku"></div><figcaption><span>Shinjuku</span><output></output></figcaption><p class="fine">Stripes on a billboard</p></figure>
+<figure><div class="crop"><img loading="lazy" src="assets/aurora-medium.webp" alt="Snow on the ridgeline in Iceland"></div><figcaption><span>Iceland</span><output></output></figcaption><p class="fine">Snow on the ridgeline</p></figure>
+    </div>
+    <p class="fine limit-note">We counted pixels with all three RGB channels at or above 245 out of 255 in fixed 480 × 320 regions before WebP compression. This diagnostic shows how much of the image approaches white. Some surfaces are naturally white, so use the details in each crop to interpret the numbers.</p>
+  </div>
 </section>
 <section id="citation" class="band"><div class="content block paper">
 <div><div class="eyebrow">CVPR 2022 · Oral</div><h2>Toward Fast, Flexible, and Robust Low-Light Image Enhancement</h2>
 <p>Long Ma, Tengyu Ma, Risheng Liu, Xin Fan, Zhongxuan Luo</p>
-<div class="links"><a href="https://openaccess.thecvf.com/content/CVPR2022/papers/Ma_Toward_Fast_Flexible_and_Robust_Low-Light_Image_Enhancement_CVPR_2022_paper.pdf" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg>Paper</a><a href="https://github.com/vis-opt-group/SCI/tree/main/CVPR" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a></div></div>
-<div class="bib"><div><h3>BibTeX</h3><button id="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span data-en="Copy">复制引用</span></button></div>
+<div class="links"><a href="https://openaccess.thecvf.com/content/CVPR2022/papers/Ma_Toward_Fast_Flexible_and_Robust_Low-Light_Image_Enhancement_CVPR_2022_paper.pdf" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg>Paper</a><a href="https://arxiv.org/abs/2204.10137" target="_blank" rel="noopener">arXiv</a><a href="https://github.com/vis-opt-group/SCI/tree/main/CVPR" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>Authors’ code</a></div></div>
+<div class="bib"><div><h3>BibTeX</h3><button id="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></div>
 <pre id="citation-text">@inproceedings{ma2022toward,
   title={Toward Fast, Flexible, and Robust Low-Light Image Enhancement},
   author={Ma, Long and Ma, Tengyu and Liu, Risheng and Fan, Xin and Luo, Zhongxuan},
@@ -156,14 +279,19 @@
   pages={5637--5646},
   year={2022}
 }</pre></div>
+<div class="related">
+  <h3>Related research</h3>
+  <a href="https://arxiv.org/abs/1808.04560" target="_blank" rel="noopener"><span>LOL dataset</span><strong>Deep Retinex Decomposition for Low-Light Enhancement</strong><small>Wei et al. · BMVC 2018</small></a>
+  <a href="https://www.ece.uwaterloo.ca/~z70wang/publications/ssim.html" target="_blank" rel="noopener"><span>SSIM metric</span><strong>Image Quality Assessment: From Error Visibility to Structural Similarity</strong><small>Wang et al. · IEEE TIP 2004</small></a>
+</div>
 </div></section>
 </main>
 <footer class="content"><a href="#home" class="logo"><img src="assets/mark.svg" width="39" height="39" alt="">SCI</a>
-<span class="fine" data-en="Independent reproduction of SCI · CVPR 2022">SCI 低光图像增强 · 独立复现</span>
-<button id="credits" data-en="Image credits">图像来源</button><a href="#home" data-en="Back to top">回到顶部</a></footer>
+<span class="fine">Independent reproduction of SCI · CVPR 2022</span>
+<button id="credits">Image credits</button><a href="#home">Back to top</a></footer>
 <dialog id="movie" aria-label="SCI demo"><button class="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
-<video playsinline controls preload="none" poster="assets/fuji-low.webp" src="assets/showcase.mp4" aria-label="SCI Easy 夜景增强效果对比"></video></dialog>
-<dialog id="sources"><button class="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button><h2 data-en="Image credits">图像来源</h2>
-<p data-en="The Mount Fuji scene was generated with OpenAI. The other five scenes are photographs under the Unsplash License. Each enhanced view was produced with SCI. These scenes are for demonstration only and are excluded from the LOL-v1 evaluation.">富士山场景由 OpenAI 图像模型生成，其他五幅为 Unsplash 授权的实拍照片。增强画面均由 SCI 推理得到。这六个场景仅供演示，不参与 LOL-v1 的定量评测。</p><div id="source-links"></div>
+<video playsinline controls preload="none" poster="assets/fuji-low.webp" src="assets/showcase.mp4" aria-label="SCI Easy on four night scenes"></video></dialog>
+<dialog id="sources"><button class="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button><h2>Image credits</h2>
+<p>We generated the Mount Fuji illustration with OpenAI and used five photographs under the Unsplash License. SCI produced the enhanced views. We excluded all six scenes from the LOL-v1 evaluation.</p><div id="source-links"></div>
 <a href="https://unsplash.com/license" target="_blank" rel="noopener">Unsplash License</a></dialog>
 </body></html>
