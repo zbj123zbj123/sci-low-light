@@ -17,9 +17,11 @@
 <script defer src="sci-worker.js"></script>
 <script defer src="app.js?v=3"></script>
 <script defer src="scenes.js"></script>
-<link rel="stylesheet" href="research.css?v=3">
+<link rel="stylesheet" href="research.css?v=4">
 <script defer src="sweep.js"></script>
-<script defer src="research.js?v=3"></script>
+<script defer src="research.js?v=4"></script>
+<link rel="stylesheet" href="academic.css?v=4">
+<script defer src="academic.js?v=4"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.11.8-.25.8-.56v-2.16c-3.24.7-3.92-1.37-3.92-1.37-.53-1.35-1.29-1.7-1.29-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.27 3.39.98.1-.75.4-1.26.75-1.55-2.6-.29-5.32-1.3-5.32-5.76 0-1.27.46-2.32 1.2-3.13-.12-.3-.52-1.48.12-3.09 0 0 .98-.31 3.2 1.2a11 11 0 0 1 5.85 0c2.23-1.51 3.2-1.2 3.2-1.2.65 1.61.25 2.79.13 3.09.75.81 1.2 1.86 1.2 3.13 0 4.47-2.73 5.47-5.33 5.76.42.37.8 1.07.8 2.16v3.21c0 .31.2.68.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
@@ -44,9 +46,9 @@
 <a href="#home" class="logo" aria-label="SCI"><img src="assets/mark.svg" width="39" height="39" alt="">SCI</a>
 <nav id="nav">
 <a href="#home" class="active">Overview</a>
-<a href="#studio">Try SCI</a>
-<a href="#compare">Compare</a>
-<a href="#method">Method</a>
+<a href="#method">Framework</a>
+<a href="#studio">Demo</a>
+<a href="#compare">Comparisons</a>
 <a href="#results">Results</a>
 <a href="#citation">References</a>
 </nav>
@@ -63,12 +65,14 @@
 </div>
 <div class="veil"></div>
 <div class="intro">
-<div class="venue"><span>CVPR 2022</span><b>ORAL</b></div>
+<div class="venue"><span>CVPR 2022</span><b>ORAL</b><span class="independent">Reproduction</span></div>
 <h1>Self-Calibrated<br><span>Illumination</span></h1>
-<p>Enhancing low-light images in a single pass.</p>
+<p class="study-title">Toward Fast, Flexible, and Robust<br>Low-Light Image Enhancement</p>
+<div class="byline">Paper by Long Ma, Tengyu Ma, Risheng Liu, Xin Fan and Zhongxuan Luo</div>
 <div class="actions">
-<a class="btn primary" href="https://openaccess.thecvf.com/content/CVPR2022/papers/Ma_Toward_Fast_Flexible_and_Robust_Low-Light_Image_Enhancement_CVPR_2022_paper.pdf" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg><span>Read paper</span></a>
-<button class="btn glass" id="watch"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>Watch film</span></button>
+<a class="btn primary" href="https://openaccess.thecvf.com/content/CVPR2022/papers/Ma_Toward_Fast_Flexible_and_Robust_Low-Light_Image_Enhancement_CVPR_2022_paper.pdf" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg><span>Paper</span></a>
+<a class="btn glass" href="#method"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="6" rx="1"/><rect x="2" y="16" width="7" height="6" rx="1"/><rect x="15" y="16" width="7" height="6" rx="1"/><path d="M12 8v4M5.5 16v-4h13v4"/></svg><span>Framework</span></a>
+<button class="btn glass" id="watch"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>Video</span></button>
 </div>
 </div>
 <span class="split" aria-hidden="true"><span class="knob"><svg class="icon" aria-hidden="true"><use href="#i-compare"/></svg></span></span>
@@ -80,25 +84,79 @@
 <button class="expand" id="focus" title="View comparison only" aria-label="View comparison only"><svg class="icon" aria-hidden="true"><use href="#i-full"/></svg></button>
 </div>
 </section>
-<section id="abstract" class="band">
-  <div class="content block abstract">
-    <div class="reading">
-      <div class="eyebrow">Abstract</div>
-      <h2>Brighten the shadows. <br>Keep the city lights.</h2>
-      <p>A night photograph can hide a boat in deep shadow and show a streetlamp at full brightness. Raising every pixel by the same amount can erase the detail around that lamp.</p>
-      <p>Ma et al. train a small network to estimate how much light reaches each pixel. During training, the model revisits its estimates. At test time, one pass is enough to produce a light map.</p>
-      <p>We reproduced that inference step in PyTorch and JavaScript, compared three public models, and tested when a simple gamma curve can do better.</p>
-      <div class="links"><a href="#method">Explore the method</a><a href="#sweep">See the gamma test</a></div>
-    </div>
+<section id="abstract" class="paper-white">
+  <div class="manuscript summary">
+    <h2>Abstract</h2>
+    <div class="summary-body"><div><p>Low-light image enhancement requires a balance between visibility and computational cost. Ma et al. proposed <strong>Self-Calibrated Illumination (SCI)</strong>, a framework that trains a shared illumination estimator over multiple stages. A calibration network corrects the input between stages. At inference, a single estimation stage produces the illumination map used to recover the enhanced image.</p>
+    <p>We reproduced SCI inference in <strong>PyTorch and JavaScript</strong> and compared three public checkpoints with gamma correction across six brightness levels on 15 LOL-v1 image pairs. At the original brightness, SCI Medium achieved the highest mean PSNR (14.78 dB), while gamma correction achieved the highest mean SSIM (0.563).</p></div>
     <figure class="film">
       <video id="reel" controls muted loop playsinline preload="none" poster="assets/fuji-low.webp" src="assets/showcase.mp4" aria-label="Night photographs before and after SCI Easy"></video>
       <figcaption>Four scenes enhanced with SCI Easy <span>00:26</span></figcaption>
     </figure>
+    </div>
   </div>
 </section>
+<section id="method" class="paper-white">
+  <div class="manuscript">
+    <h2>Proposed Framework</h2>
+    <p>The <strong>illumination estimator</strong> <i>F</i> predicts a light map <i>x</i> from a low-light image <i>y</i>. During training, the <strong>self-calibration module</strong> <i>G</i> uses the enhanced image to correct the input for the next stage. All stages share weights. At test time, SCI uses only the first estimate and divides the input by the predicted light map, as shown at the lower right.</p>
+    <figure class="scientific" id="framework">
+      <button class="open-figure" aria-label="Enlarge the original SCI framework diagram"><img src="assets/sci-framework.png" alt="SCI training alternates calibration G and illumination estimation F. Testing uses the original image divided by the estimated light map." width="1751" height="479"></button>
+      <figcaption><strong>Figure 2 from Ma et al. (CVPR 2022).</strong> The upper panel expands one training stage. The lower panels show the training cascade and the single-stage testing path.</figcaption>
+      <div class="source-links"><a href="https://openaccess.thecvf.com/content/CVPR2022/papers/Ma_Toward_Fast_Flexible_and_Robust_Low-Light_Image_Enhancement_CVPR_2022_paper.pdf#page=3" target="_blank" rel="noopener">Paper, p. 5639</a><a href="https://github.com/vis-opt-group/SCI/blob/f6f88fd73cd614dbeee17d61a0dbde3678b7e183/CVPR/Figs/Flowchart.png" target="_blank" rel="noopener">Authors’ original figure</a><button class="zoom-link"><svg class="icon" aria-hidden="true"><use href="#i-full"/></svg>Enlarge</button></div>
+    </figure>
+    <div class="derivation">
+      <h3>From training to inference</h3>
+      <p>Starting with <i>x</i><sup>1</sup> = <i>F</i>(<i>y</i>), each training stage recovers the current reflectance, computes a correction and updates the light map. The expressions below follow the notation of the paper and omit numerical clipping.</p>
+      <div class="math-row"><b>Training</b><div class="maths"><span>z<sup>t</sup> = y ⊘ x<sup>t</sup>,</span><span>s<sup>t</sup> = K<sub>ϑ</sub>(z<sup>t</sup>),</span><span>v<sup>t</sup> = y + s<sup>t</sup>,</span><span>x<sup>t+1</sup> = v<sup>t</sup> + H<sub>θ</sub>(v<sup>t</sup>)</span></div></div>
+      <div class="math-row"><b>Inference</b><div class="maths"><span>z = y ⊘ F(y)</span></div></div>
+      <p class="notation"><strong>Notation.</strong> <i>H</i><sub>θ</sub> predicts the illumination residual, <i>K</i><sub>ϑ</sub> predicts the correction, and ⊘ denotes elementwise division. The original input <i>y</i> stays in the numerator at every stage.</p>
+    </div>
+    <h2 id="implementation">Network Architecture</h2>
+    <p>We traced the released <a href="https://github.com/vis-opt-group/SCI/blob/f6f88fd73cd614dbeee17d61a0dbde3678b7e183/CVPR/model.py" target="_blank" rel="noopener">PyTorch implementation</a> to show the operations inside each module. The illumination estimator has <strong>258 trainable parameters</strong>. The training-only calibrator adds <strong>5,619</strong> and applies the same residual block three times, sharing its weights across repetitions.</p>
+    <figure class="scientific" id="architecture-figure">
+      <button class="open-figure" aria-label="Enlarge the detailed SCI network architecture"><img src="assets/sci-architecture.svg" alt="The three-layer light estimator has a feature skip and an input skip. The training calibrator repeats a 16-channel residual block three times and returns a signed correction." width="1480" height="700" loading="lazy"></button>
+      <figcaption><strong>Architecture reconstructed from the released code.</strong> In (a), two skip connections preserve the first feature map and the input image. In (b), the learned correction feeds the next stage. The thumbnails illustrate the first pass with the Easy checkpoint.</figcaption>
+      <div class="source-links"><a href="https://github.com/vis-opt-group/SCI/blob/f6f88fd73cd614dbeee17d61a0dbde3678b7e183/CVPR/model.py" target="_blank" rel="noopener">Model source</a><a href="assets/sci-architecture.svg" download="SCI-architecture.svg">Download SVG</a><button class="zoom-link"><svg class="icon" aria-hidden="true"><use href="#i-full"/></svg>Enlarge</button></div>
+    </figure>
+    <details class="parameter-details"><summary>Parameter count and implementation details</summary>
+      <p>Each of the three 3 × 3 convolutions in <i>F</i> maps three channels to three channels. That gives 81 kernel weights and three biases per convolution. Batch normalization adds three scale and three shift parameters, for a total of 3 × 84 + 6 = 258.</p>
+      <p>In <i>K</i>, the input convolution and normalization contribute 480 parameters. The two convolutions and normalizations in the shared residual block contribute 4,704, and the output projection contributes 435. Reapplying the same block does not add parameters.</p>
+      <p>The implementation clamps the light map to [0.0001, 1] before division and the output to [0, 1]. All convolutions use unit stride and one pixel of zero padding.</p>
+    </details>
+  </div>
+</section>
+<section id="walkthrough" class="method-section band"><div class="content block">
+<div class="sectitle"><div><div class="eyebrow">Interactive walkthrough</div><h2>Training and Inference</h2></div>
+<p>Select a stage to trace the three training passes. Switch to inference to see how SCI recovers the image using only the first estimate.</p></div>
+<div class="architecture">
+  <div class="flow-top"><div class="seg" id="mode"><button data-mode="train" aria-pressed="true">Training</button><button data-mode="test" aria-pressed="false">Inference</button></div>
+  <button class="text-btn" id="animate">Pause animation</button></div>
+  <div class="network" id="network" aria-label="Training stages"></div>
+  <div class="step-note" aria-live="polite"><div id="step-title"></div><p id="step-text"></p></div>
+  <details class="loss"><summary>How can SCI train without bright reference photos?</summary>
+  <div><p><b>Fidelity.</b> The model keeps the light map close to each stage’s input. This anchors its estimates to the observed image.</p>
+  <p><b>Smoothness.</b> The loss penalizes differences in illumination more heavily between neighbors of similar color. This allows sharper changes across boundaries.</p></div>
+  <p class="fine">Together these losses guide the shared estimator without a paired bright target. See <a href="https://openaccess.thecvf.com/content/CVPR2022/papers/Ma_Toward_Fast_Flexible_and_Robust_Low-Light_Image_Enhancement_CVPR_2022_paper.pdf#page=3" target="_blank" rel="noopener">Section 2 of the paper</a> for the objective.</p></details>
+</div>
+<div class="visual-rule"><h3>From light map to image</h3><p>SCI divides each input channel by its estimated illumination. A smaller estimate brightens the same input more. The map below comes from the Easy model.</p></div>
+<div class="equation">
+<figure><img src="assets/fuji-low.webp" alt="" loading="lazy"><figcaption><i>y</i><span>Low-light input</span></figcaption></figure>
+<span class="sign">÷</span>
+<figure><img src="assets/fuji-light.webp" alt="" loading="lazy"><figcaption><i>x</i><span>Estimated illumination</span></figcaption></figure>
+<span class="sign">=</span>
+<figure><img src="assets/fuji-sci.webp" alt="" loading="lazy"><figcaption><i>z</i><span>Enhanced image</span></figcaption></figure>
+</div>
+<div class="pixel">
+<div><h3>What happens to a dark pixel?</h3><p>Start with a channel value of 40 out of 255. Lower the light estimate to brighten that channel. Once it reaches 255, further changes cannot make it brighter.</p></div>
+<div class="pixel-controls">
+<label for="amount"><span>Estimated illumination</span> <output id="light-number">0.40</output></label>
+<input id="amount" type="range" min="10" max="100" value="40" aria-label="Illumination">
+</div><div class="pixel-values"><span><i style="background:#282828"></i>40</span><strong>÷</strong><span id="light-val">0.40</span><strong id="equal">=</strong><span class="answer"><i id="result-swatch"></i><output id="result-val">100</output></span></div></div>
+</div></section>
 <section class="content block" id="studio">
-<div class="sectitle"><div><div class="eyebrow">Interactive Demo</div>
-<h2>Enhance your own photo</h2></div>
+<div class="sectitle"><div><div class="eyebrow">Browser demo</div>
+<h2>Interactive Inference</h2></div>
 <p>Choose a scene or open a photo. Switch between three models trained on different datasets. Drag the divider to see which details change.</p></div>
 <div class="playground">
 <div id="lab" class="compare" style="--cut:45%">
@@ -126,7 +184,7 @@
 <section class="band" id="compare">
   <div class="content block">
     <div class="sectitle">
-      <div><div class="eyebrow">Visual comparisons</div><h2>Look closer at the same detail</h2></div>
+      <div><div class="eyebrow">Aligned crops</div><h2>Qualitative Comparisons</h2></div>
       <p>Choose a photograph and move the frame across it. The four views below follow the same patch of the original image, so you can compare edges, color and noise.</p>
     </div>
     <div class="inspect">
@@ -153,37 +211,9 @@
     <p class="fine caveat">Each model name refers to a different training set. A model trained on darker scenes can still produce weaker highlights or more visible noise on an individual photo.</p>
   </div>
 </section>
-<section id="method" class="method-section"><div class="content block">
-<div class="sectitle"><div><div class="eyebrow">How it works</div><h2>How SCI estimates light</h2></div>
-<p>During training, SCI refines its illumination estimate over several stages. The stages share weights, so each correction teaches the same network how to make a better first estimate.</p></div>
-<div class="architecture">
-  <div class="flow-top"><div class="seg" id="mode"><button data-mode="train" aria-pressed="true">Training</button><button data-mode="test" aria-pressed="false">Inference</button></div>
-  <button class="text-btn" id="animate">Pause animation</button></div>
-  <div class="network" id="network" aria-label="Training stages"></div>
-  <div class="step-note" aria-live="polite"><div id="step-title"></div><p id="step-text"></p></div>
-  <details class="loss"><summary>How can SCI train without bright reference photos?</summary>
-  <div><p><b>Fidelity.</b> The model keeps the light map close to each stage’s input. This anchors its estimates to the observed image.</p>
-  <p><b>Smoothness.</b> The loss penalizes differences in illumination more heavily between neighbors of similar color. This allows sharper changes across boundaries.</p></div>
-  <p class="fine">Together these losses guide the shared estimator without a paired bright target. See <a href="https://openaccess.thecvf.com/content/CVPR2022/papers/Ma_Toward_Fast_Flexible_and_Robust_Low-Light_Image_Enhancement_CVPR_2022_paper.pdf#page=3" target="_blank" rel="noopener">Section 2 of the paper</a> for the objective.</p></details>
-</div>
-<div class="visual-rule"><h3>From light map to image</h3><p>SCI divides each input channel by its estimated illumination. A smaller estimate brightens the same input more. The map below comes from the Easy model.</p></div>
-<div class="equation">
-<figure><img src="assets/fuji-low.webp" alt="" loading="lazy"><figcaption><i>Y</i><span>Low-light input</span></figcaption></figure>
-<span class="sign">÷</span>
-<figure><img src="assets/fuji-light.webp" alt="" loading="lazy"><figcaption><i>I</i><span>Estimated illumination</span></figcaption></figure>
-<span class="sign">=</span>
-<figure><img src="assets/fuji-sci.webp" alt="" loading="lazy"><figcaption><i>R</i><span>Enhanced image</span></figcaption></figure>
-</div>
-<div class="pixel">
-<div><h3>What happens to a dark pixel?</h3><p>Start with a channel value of 40 out of 255. Lower the light estimate to brighten that channel. Once it reaches 255, further changes cannot make it brighter.</p></div>
-<div class="pixel-controls">
-<label for="amount"><span>Estimated illumination</span> <output id="light-number">0.40</output></label>
-<input id="amount" type="range" min="10" max="100" value="40" aria-label="Illumination">
-</div><div class="pixel-values"><span><i style="background:#282828"></i>40</span><strong>÷</strong><span id="light-val">0.40</span><strong id="equal">=</strong><span class="answer"><i id="result-swatch"></i><output id="result-val">100</output></span></div></div>
-</div></section>
 <section id="published" class="band">
   <div class="content block">
-    <div class="sectitle"><div><div class="eyebrow">From the paper</div><h2>What the authors measured</h2></div>
+    <div class="sectitle"><div><div class="eyebrow">From the paper</div><h2>Published Benchmarks</h2></div>
       <p>On MIT, SCI gave the highest PSNR among these four methods. On LSRW, FIDE had higher PSNR, while SCI had the lowest NIQE. The two metrics measure different aspects of image quality.</p></div>
     <div class="table-scroll" tabindex="0" role="region" aria-label="Published evaluation results">
       <table>
@@ -202,7 +232,7 @@
   </div>
 </section>
 <section id="results" class="content block">
-<div class="sectitle"><div><div class="eyebrow">Reproduction</div><h2>Which model comes closest?</h2></div>
+<div class="sectitle"><div><div class="eyebrow">Reproduction</div><h2>Reproduction on LOL-v1</h2></div>
 <p>We compared each model’s output with the normally exposed reference for each of the 15 LOL-v1 test images. Switch metrics or select an image to see how the ranking changes.</p></div>
 <div class="bench">
 <div class="bench-copy">
@@ -225,7 +255,7 @@
 </section>
 <section id="sweep" class="band">
   <div class="content block">
-    <div class="sectitle"><div><div class="eyebrow">Additional experiment</div><h2>Can a simple curve beat SCI?</h2></div>
+    <div class="sectitle"><div><div class="eyebrow">Additional experiment</div><h2>Sensitivity to Input Brightness</h2></div>
       <p>We scaled the RGB values of the same 15 low-light inputs, then compared SCI with a fixed square-root curve (γ = 0.5). We used the same normal-exposure reference for all six brightness levels.</p></div>
     <div class="stress">
       <div class="stress-plot">
@@ -253,7 +283,7 @@
 </section>
 <section id="limits">
   <div class="content block">
-    <div class="sectitle"><div><div class="eyebrow">Limitations</div><h2>When highlights lose detail</h2></div>
+    <div class="sectitle"><div><div class="eyebrow">Limitations</div><h2>Highlight Saturation</h2></div>
       <p>Medium led our PSNR test, but watch what happens to the window frames in Amsterdam. Nearly half of that crop turns near-white. Switch models to see how the same three highlights change.</p></div>
     <div class="limit-control">
       <div class="seg" id="limit-mode"><button>Input</button><button>Easy</button><button aria-pressed="true">Medium</button><button>Difficult</button></div>
@@ -289,6 +319,11 @@
 <footer class="content"><a href="#home" class="logo"><img src="assets/mark.svg" width="39" height="39" alt="">SCI</a>
 <span class="fine">Independent reproduction of SCI · CVPR 2022</span>
 <button id="credits">Image credits</button><a href="#home">Back to top</a></footer>
+<dialog id="figure-view" aria-label="Framework diagram viewer">
+  <div class="figure-tools"><strong id="figure-name">SCI architecture</strong><div class="figure-buttons"><button id="zoom-out" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="zoom-in" aria-label="Zoom in">+</button><button aria-label="Close figure" class="close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
+  <div id="figure-scroll" tabindex="0" role="region" aria-label="Scrollable diagram"><img id="enlarged" alt="" draggable="false"></div>
+  <p class="view-hint">Swipe to explore the diagram or tap Fit to see it all.</p>
+</dialog>
 <dialog id="movie" aria-label="SCI demo"><button class="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
 <video playsinline controls preload="none" poster="assets/fuji-low.webp" src="assets/showcase.mp4" aria-label="SCI Easy on four night scenes"></video></dialog>
 <dialog id="sources"><button class="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button><h2>Image credits</h2>

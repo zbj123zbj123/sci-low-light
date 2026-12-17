@@ -79,7 +79,7 @@
   // This diagram illustrates the published data flow, not a new training run.
   const flows={
     train:[
-      ['Y','Low-light input','Start from the observation','The first stage receives the observed RGB image. At every stage SCI divides this same observation by the current estimate of the illumination.'],
+      ['y','Low-light input','Start from the observation','The first stage receives the observed RGB image. At every stage SCI divides this same observation by the current estimate of the illumination.'],
       ['F','Estimate','Stage one','The illumination estimator predicts a residual and adds it to its input. Dividing the original image by this light map gives the first enhanced view.'],
       ['G','Calibrate','Send a correction','A second network reads the enhanced view. It adds a learned correction to the original input before the next stage.'],
       ['F','Estimate','Stage two','The same estimator sees the corrected input. Sharing its parameters across stages lets later estimates guide the first pass.'],
@@ -87,10 +87,10 @@
       ['F','Estimate','Stage three','Training encourages the three estimates to converge. At deployment, SCI can drop the calibrator and use a single estimator.']
     ],
     test:[
-      ['Y','RGB input','Normalize the image','The browser reads each red, green and blue value and divides it by 255. No bright reference is required.'],
-      ['F','One pass','Estimate the illumination','Three 3 × 3 convolutional layers and a residual connection form the estimator. Each public checkpoint uses 258 trainable parameters.'],
-      ['I','Light map','Bound the estimate','The network adds its residual to the input. It limits the light estimate to the interval from 0.0001 to 1, keeping the denominator positive.'],
-      ['R','Output','Recover the image','Divide the input by its light map, channel by channel. Clip the result to the display range, then convert back to eight bits.']
+      ['y','RGB input','Normalize the image','The browser reads each red, green and blue value and divides it by 255. No bright reference is required.'],
+      ['F','One pass','Estimate the illumination','Three 3 × 3 convolutional layers and two skip connections form the estimator. Each public checkpoint uses 258 trainable parameters.'],
+      ['x','Light map','Bound the estimate','The network adds its residual to the input. It limits the light estimate to the interval from 0.0001 to 1, keeping the denominator positive.'],
+      ['z','Output','Recover the image','Divide the input by its light map, channel by channel. Clip the result to the display range, then convert back to eight bits.']
     ]
   };
   let mode='train',cursor=0,playing=!reduced,inView=false;
